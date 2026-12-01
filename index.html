@@ -439,6 +439,31 @@ details.pcat[open]>summary{border-bottom:1px solid var(--line)}
 .slot.lp-src{opacity:.25}.slot.lp-over .cover{box-shadow:-6px 0 0 0 var(--accent)}
 .lp-ghost{position:fixed;z-index:80;pointer-events:none;transform:rotate(-3deg) scale(1.08);filter:drop-shadow(0 18px 24px rgba(0,0,0,.6))}
 body.lp-dragging{overflow:hidden;cursor:grabbing}
+
+.icon-btn.on{border-color:var(--accent);color:var(--accent)}
+.hedit{border-style:solid}
+.wdg{border:1px dashed rgba(var(--accent-rgb),.55);border-radius:var(--r-l);padding:8px 10px 12px;display:flex;flex-direction:column;gap:8px;background:rgba(var(--accent-rgb),.03)}
+.wdg-bar{display:flex;align-items:center;gap:6px}
+.wdg-name{flex:1;min-width:0;font:400 11px/1.3 var(--f-pixel);letter-spacing:.5px;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wbtn{width:40px;height:40px;border-radius:var(--r-s);border:1px solid var(--line);background:var(--surface);color:var(--soft);display:flex;align-items:center;justify-content:center;padding:0}
+.wbtn:disabled{opacity:.35}
+.wdg-body{max-height:260px;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,#000 75%,transparent);mask-image:linear-gradient(180deg,#000 75%,transparent)}
+.hcust{margin-top:4px}
+.wgal{display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow:auto}
+.wgal .item:disabled{opacity:.45}
+.wspot{position:relative;overflow:hidden;display:flex;gap:14px;align-items:center;padding:14px;border-radius:var(--r-l);border:1px solid rgba(var(--accent-rgb),.45);background:var(--surface);text-align:left;color:var(--fg);width:100%;--cw:92px}
+.wsbg{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(24px) saturate(1.2);opacity:.45;pointer-events:none}
+.wspot::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,20,24,.2),rgba(20,20,24,.75));pointer-events:none}
+.wscov,.wsinfo{position:relative;z-index:1}.wscov .cover img.medal{display:none}
+.wsinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}.wsinfo b{font-size:17px;line-height:1.2}.wsinfo .muted{font-size:12px}
+.wsinfo .achbar{height:5px;border:0;background:rgba(255,255,255,.12)}
+.wnote{padding:14px 16px;border-radius:var(--r-l);background:linear-gradient(135deg,rgba(var(--accent-rgb),.14),var(--surface) 70%);border:1px solid rgba(var(--accent-rgb),.35);display:flex;flex-direction:column;gap:8px}
+.wnote p{white-space:pre-wrap;font-size:15px;line-height:1.5;color:var(--fg)}
+.gbars{display:flex;flex-direction:column;gap:8px}
+.gbar{all:unset;cursor:pointer;display:grid;grid-template-columns:96px minmax(0,1fr) 32px;gap:10px;align-items:center;font-size:13px;color:var(--soft)}
+.gtrack{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.gtrack span{display:block;height:100%;background:var(--accent);border-radius:5px}
+.gbar b{font-size:13px;color:var(--fg);text-align:right}.gbar:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.wv-big{font-size:28px;color:var(--fg)}
 </style>
 
 <div id="app" aria-live="polite">
@@ -458,6 +483,7 @@ body.lp-dragging{overflow:hidden;cursor:grabbing}
 
 /* ---------- dados fixos ---------- */
 const ICON = {
+  layout:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="14" y="13" width="7" height="8" rx="1.5"/></svg>',
   shelf:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="5" height="16"/><rect x="10" y="4" width="5" height="16"/><path d="M17 5l4 1-3 14-4-1z"/></svg>',
   grid:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>',
   plusBox:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18"/><path d="M12 8v8M8 12h8"/></svg>',
@@ -1088,35 +1114,147 @@ function qaOverlayHTML(){
     '<p class="muted" style="font-size:12px;margin:0">Dica: segure e arraste a capa para mudar a ordem na coleção.</p>'+
   '</div></div>';
 }
-function vEstante(){
-  try{syncOther()}catch(e){}
-  const c=counts(), s=S.settings, f=UI.filter;
-  let h='<div class="top">'+BRAND+'<div class="bar" style="gap:8px"><button class="icon-btn" data-act="go" data-val="ajustes" aria-label="Personalizar">'+ICON.gear+'</button><button class="icon-btn avatar-btn" data-act="go" data-val="perfil" aria-label="Perfil">'+esc((s.name||'?').slice(0,2))+'</button></div></div>';
-  if(S.sample)h+='<div class="banner"><p>Esta estante começa com jogos LEGO de exemplo para você ver como fica. Edite à vontade ou limpe tudo para montar a sua.</p><button class="btn small accent-line" data-act="clearsample">Limpar exemplos</button></div>';
+const HOME_DEFAULT=[{id:'w-hello',type:'hello'},{id:'w-search',type:'search'},{id:'w-cont',type:'continue'},{id:'w-shelves',type:'shelves'},{id:'w-attic',type:'attic'}];
+const WIDGETS={
+  hello:{name:'Saudação e números',desc:'Seu nome, platinas, jogos, coleções e valor.',one:true},
+  search:{name:'Busca',desc:'Campo para achar qualquer jogo da estante.',one:true},
+  continue:{name:'Continuar jogando',desc:'Os últimos jogos que você mexeu.',one:true},
+  shelves:{name:'Prateleiras',desc:'Filtros e todas as suas coleções.',one:true},
+  coll:{name:'Uma coleção',desc:'Uma prateleira específica, onde você quiser.'},
+  spotlight:{name:'Jogo em destaque',desc:'Um jogo grande, com progresso e o quanto falta.'},
+  near:{name:'Mais perto de platinar',desc:'Os jogos com menos conquistas faltando.'},
+  vitrine:{name:'Vitrine de platinas',desc:'Suas últimas platinas, em capas.'},
+  status:{name:'Sua estante',desc:'Gráfico de platinados, em andamento e sem conquista.'},
+  genres:{name:'Gêneros',desc:'Os gêneros que mais aparecem na sua estante.'},
+  value:{name:'Valor da coleção',desc:'Quanto você investiu e os jogos mais caros.'},
+  note:{name:'Nota',desc:'Um texto seu: metas, lista de desejos, lembretes.'},
+  attic:{name:'Sótão',desc:'Os jogos guardados fora da estante.',one:true}
+};
+function homeLayout(){const h=S.settings.home;return Array.isArray(h)&&h.length?h.filter(w=>WIDGETS[w.type]):HOME_DEFAULT.map(w=>Object.assign({},w))}
+function wTitle(w,fallback){return esc(w.title||fallback||WIDGETS[w.type].name).toUpperCase()}
+function shelfMeta(gs){const p=gs.filter(g=>g.status==='plat').length,v=spend(gs);return gs.length+(gs.length===1?' jogo':' jogos')+' · '+p+(p===1?' platina':' platinas')+(gs.some(hasCost)?' · '+fmtMoney(v):'')}
+function shelfHTML(name,meta,games,coll){const f=UI.filter;
+  return '<section class="shelf"><div class="shelf-h"><div><h2>'+esc(name)+'</h2><p>'+meta+'</p></div>'+(coll?'<button class="btn small ghost" data-act="editcoll" data-id="'+coll.id+'">Editar</button>':'')+'</div>'+
+    (games.length?chunk(games,shelfPerRow()).map(rw=>'<div class="wall"><div class="row">'+rw.map(g=>'<button class="slot'+((f==='all'||g.status===f||fActive())?'':' dim')+'" data-act="open" data-id="'+g.id+'"'+(coll&&!isOther(coll)&&!fActive()?' data-coll="'+coll.id+'"':'')+' aria-label="'+esc(g.title)+' · '+STATUS[g.status]+(fActive()&&fBadge(g)?' · '+fBadge(g):'')+'">'+coverHTML(g)+(g._segs?'<span class="segtag">'+g._segs.length+' plataformas</span>':'')+(fActive()&&fBadge(g)?'<span class="fbadge">'+esc(fBadge(g))+'</span>':'')+'</button>').join('')+'</div><div class="plank"></div></div>').join(''):'<div class="wall"><div class="row"><span class="hint">Prateleira vazia. Toque em Editar para escolher os jogos.</span></div><div class="plank"></div></div>')+'</section>';}
+function wNearHTML(w,n){const lv=liveGames();
+  const near=lv.filter(g=>g.trophies.length&&g.status!=='plat'&&g.status!=='cem'&&gLeft(g)>0&&gLeft(g)<g.trophies.length).sort((a,b)=>gPct(b)-gPct(a)||gLeft(a)-gLeft(b)).slice(0,n||3);
+  if(!near.length)return '';
+  return '<div class="sec"><h2 class="px" style="font-size:14px">'+wTitle(w)+'</h2><div class="near">'+near.map(g=>{const k=gLeft(g);return '<button data-act="open" data-id="'+g.id+'"><span class="nt">'+esc(shortTitle(g.title))+(linked(g).length>1?' <span class="muted">· '+esc(platName(g))+'</span>':'')+'</span><span class="mono muted">'+(k===1?'falta 1':'faltam '+k)+'</span><span class="achbar"><span style="width:'+Math.round(gPct(g)*100)+'%"></span></span></button>'}).join('')+'</div></div>';
+}
+function wVitrineHTML(w){const gs=Object.values(S.games);
+  const plats=gs.filter(g=>g.status==='plat'||g.status==='cem').sort((a,b)=>String(b.finished||'').localeCompare(String(a.finished||''))||((b.rating??-1)-(a.rating??-1)));
+  if(!plats.length)return '';const shown=plats.slice(0,plats.length>4?3:4);
+  return '<div class="sec"><div class="sec-h"><h2>'+wTitle(w,'Vitrine de platinas')+'</h2><span class="muted" style="font-size:12px">'+plats.length+'</span></div><div class="pvit">'+shown.map(g=>'<button class="slot" data-act="open" data-id="'+g.id+'" aria-label="'+esc(g.title)+'">'+coverHTML(g)+'</button>').join('')+(plats.length>4?'<button class="pmore mono" data-act="filter" data-val="plat" aria-label="Ver todas as platinas">+'+(plats.length-3)+'</button>':'')+'</div></div>';
+}
+function wStatusHTML(w){const pr=liveGames().filter(g=>isPrimary(g));if(!pr.length)return '';
+  const P=g=>linked(g).some(x=>x.status==='plat'||x.status==='cem'),nP=pr.filter(P).length,nNo=pr.filter(g=>!P(g)&&!linked(g).some(x=>x.trophies.length)).length,
+    nZero=pr.filter(g=>!P(g)&&linked(g).some(x=>x.trophies.length)&&!linked(g).some(x=>x.trophies.some(t=>t.done))).length,nGo=Math.max(0,pr.length-nP-nNo-nZero);
+  const segs=[[nP,'var(--accent)','platinados'],[nGo,'var(--gold)','em andamento'],[nZero,'#5B5C66','ainda sem conquista'],[nNo,'var(--line)','sem conquistas no jogo']];
+  return '<div class="sec"><h2 class="px" style="font-size:14px">'+wTitle(w)+'</h2><div class="sbar">'+segs.filter(x=>x[0]).map(x=>'<span style="flex:'+x[0]+';background:'+x[1]+'"></span>').join('')+'</div><div class="slegend">'+segs.map(x=>'<span><i style="background:'+x[1]+'"></i>'+x[0]+' '+x[2]+'</span>').join('')+'</div></div>';
+}
+function wGenresHTML(w){const gc={};liveGames().filter(isPrimary).forEach(g=>gGenres(g).forEach(x=>gc[x]=(gc[x]||0)+1));
+  const top=Object.entries(gc).sort((a,b)=>b[1]-a[1]).slice(0,6);if(!top.length)return '';const mx=top[0][1];
+  return '<div class="sec"><div class="sec-h"><h2>'+wTitle(w)+'</h2><span class="muted" style="font-size:12px">oficiais da Steam</span></div><div class="gbars">'+top.map(([k,v])=>'<button class="gbar" data-act="wgenre" data-val="'+esc(k)+'"><span>'+esc(k)+'</span><span class="gtrack"><span style="width:'+Math.round(v*100/mx)+'%"></span></span><b class="mono">'+v+'</b></button>').join('')+'</div></div>';
+}
+function wValueHTML(w){const lv=liveGames();if(!lv.some(hasCost))return '<div class="sec"><h2 class="px" style="font-size:14px">'+wTitle(w)+'</h2><p class="muted" style="font-size:14px">Coloque quanto pagou em cada jogo (em Editar) para ver aqui.</p></div>';
+  const top=lv.filter(hasCost).sort((a,b)=>gameCost(b)-gameCost(a)).slice(0,3);
+  return '<div class="sec wvalue"><h2 class="px" style="font-size:14px">'+wTitle(w)+'</h2><div class="wv-big mono">'+fmtMoney(spend(lv))+'</div><span class="muted" style="font-size:12px">'+lv.filter(hasCost).length+' jogos com valor · os mais caros:</span><div class="near">'+top.map(g=>'<button data-act="open" data-id="'+g.id+'"><span class="nt">'+esc(shortTitle(g.title))+'</span><span class="mono muted">'+fmtMoney(gameCost(g))+'</span></button>').join('')+'</div></div>';
+}
+function wSpotHTML(w){const g=S.games[w.game];
+  if(!g)return UI.homeEdit?'<div class="sec"><h2 class="px" style="font-size:14px">'+wTitle(w)+'</h2><p class="muted" style="font-size:14px">Escolha o jogo na engrenagem.</p></div>':'';
+  const v=shelfView(g),src=coverSrc(g)||coverSrc(v),pg=prog(g),k=gLeft(g);
+  return '<button class="wspot" data-act="open" data-id="'+g.id+'">'+(src?'<img class="wsbg" src="'+esc(src)+'" alt="">':'')+'<span class="wscov">'+coverHTML(v)+'</span><span class="wsinfo"><span class="px" style="font-size:11px;color:var(--soft)">'+wTitle(w)+'</span><b>'+esc(g.title)+'</b><span class="muted">'+esc(STATUS[g.status]+(g.platform?' · '+g.platform:''))+'</span>'+(pg?'<span class="achbar"><span style="width:'+pg.pct+'%"></span></span><span class="mono" style="font-size:12px;color:var(--soft)">'+pg.label+(k>0?' · faltam '+k:'')+'</span>':'')+'</span></button>';
+}
+function wNoteHTML(w){const t=String(w.text||'').trim();
+  if(!t&&!UI.homeEdit)return '';
+  return '<div class="wnote">'+(w.title?'<h2 class="px" style="font-size:13px">'+wTitle(w)+'</h2>':'')+'<p>'+(t?esc(t):'<span class="muted">Escreva sua nota na engrenagem.</span>')+'</p></div>';
+}
+function widgetHTML(w,ctx){
+  const c=ctx.c,s=S.settings,f=UI.filter;let h='';
+  switch(w.type){
+    case 'hello':
   const hr=new Date().getHours(),greet=hr>=5&&hr<12?'Bom dia':hr<18&&hr>=12?'Boa tarde':'Boa noite';
   h+='<div class="hello"><span class="muted" style="font-size:13px">'+greet+(s.name?', '+esc(String(s.name).split(' ')[0]):'')+'</span><div class="hnums"><span><b class="mono hi">'+c.plat+'</b> platinas</span>'+(c.cem?'<span><b class="mono">'+c.cem+'</b> 100%</span>':'')+'<span><b class="mono">'+c.total+'</b> jogos</span><span><b class="mono">'+c.colls+'</b> coleções</span></div>'+
     (liveGames().some(hasCost)?'<span class="muted" style="font-size:12px">Valor da coleção: <b class="mono" style="color:var(--fg)">'+fmtMoney(spend(liveGames()))+'</b></span>':'')+'</div>';
-  if(!c.total){
-    return h+'<div class="empty"><img class="art" src="'+ART.shelf+'" alt=""><h2 class="px" style="font-size:16px">ESTANTE VAZIA</h2><p>Adicione o primeiro jogo pela busca ou crie um do zero.</p><button class="btn primary" data-act="go" data-val="adicionar">ADICIONAR JOGO</button></div>';
-  }
-  h+=shelfSearchHTML();
-  if(!UI.shelfQ)h+=continueHTML();
+      return h;
+    case 'search':return shelfSearchHTML();
+    case 'continue':return UI.shelfQ?'':continueHTML().replace('<h2>CONTINUAR JOGANDO</h2>','<h2>'+wTitle(w)+'</h2>');
+    case 'shelves':{
   h+='<div class="chips" role="group" aria-label="Filtrar">'+[['all','Tudo'],['plat','Platinas'],['cem','100%'],['jogando','Jogando']].map(x=>'<button class="chip" data-act="filter" data-val="'+x[0]+'" aria-pressed="'+(f===x[0])+'">'+x[1]+'</button>').join('')+'</div>';
-  h+=filterPanelHTML();
+      h+=filterPanelHTML();
   if(!fActive())h+='<button class="btn accent-line" data-act="org">✦ Organizar estante automaticamente</button>';
-  const shelf=(name,meta,games,coll)=>'<section class="shelf"><div class="shelf-h"><div><h2>'+esc(name)+'</h2><p>'+meta+'</p></div>'+(coll?'<button class="btn small ghost" data-act="editcoll" data-id="'+coll.id+'">Editar</button>':'')+'</div>'+
-    (games.length?chunk(games,shelfPerRow()).map(rw=>'<div class="wall"><div class="row">'+rw.map(g=>'<button class="slot'+((f==='all'||g.status===f||fActive())?'':' dim')+'" data-act="open" data-id="'+g.id+'"'+(coll&&!isOther(coll)&&!fActive()?' data-coll="'+coll.id+'"':'')+' aria-label="'+esc(g.title)+' · '+STATUS[g.status]+(fActive()&&fBadge(g)?' · '+fBadge(g):'')+'">'+coverHTML(g)+(g._segs?'<span class="segtag">'+g._segs.length+' plataformas</span>':'')+(fActive()&&fBadge(g)?'<span class="fbadge">'+esc(fBadge(g))+'</span>':'')+'</button>').join('')+'</div><div class="plank"></div></div>').join(''):'<div class="wall"><div class="row"><span class="hint">Prateleira vazia. Toque em Editar para escolher os jogos.</span></div><div class="plank"></div></div>')+'</section>';
-  const meta=gs=>{const p=gs.filter(g=>g.status==='plat').length,v=spend(gs);return gs.length+(gs.length===1?' jogo':' jogos')+' · '+p+(p===1?' platina':' platinas')+(gs.some(hasCost)?' · '+fmtMoney(v):'')};
-  if(fActive()){const gs=fResult(f);h+=gs.length?shelf('Resultado',meta(gs),gs,null):'<div class="empty"><p>Nenhum jogo com esses filtros.</p><button class="btn small ghost" data-act="fclear">Limpar filtros</button></div>';return h}
+      if(fActive()){const gs=fResult(f);h+=gs.length?shelfHTML('Resultado',shelfMeta(gs),gs,null):'<div class="empty"><p>Nenhum jogo com esses filtros.</p><button class="btn small ghost" data-act="fclear">Limpar filtros</button></div>';return h}
+      const shelf=shelfHTML,meta=shelfMeta;
   S.collections.forEach(col=>{const gs=shelfList(col.gameIds.map(id=>S.games[id]).filter(x=>x&&!inAttic(x)));h+=shelf(col.name,meta(gs),gs,col)});
   const inColl=new Set();S.collections.forEach(col=>col.gameIds.forEach(id=>{const x=S.games[id];if(x)groupIds(x).forEach(i=>inColl.add(i))}));
   const loose=shelfList(gamesList().filter(g=>!inColl.has(g.id)));
+  if(loose.length)h+=shelf('Sem coleção',meta(loose),loose,null);
+  h+='<div class="newshelf"><h2>NOVA PRATELEIRA</h2><p>Coleção é pessoal. Junte por personagem, por estúdio ou pelo que fizer sentido para você.</p><button class="btn accent-line" data-act="go" data-val="colecoes">'+ICON.plus+' Criar coleção</button></div>';
+      return h;}
+    case 'coll':{const col=S.collections.find(x=>x.id===w.coll);
+      if(!col)return UI.homeEdit?'<div class="sec"><h2 class="px" style="font-size:14px">'+wTitle(w)+'</h2><p class="muted" style="font-size:14px">Escolha a coleção na engrenagem.</p></div>':'';
+      const gs=shelfList(col.gameIds.map(id=>S.games[id]).filter(x=>x&&!inAttic(x)));return shelfHTML(w.title||col.name,shelfMeta(gs),gs,col);}
+    case 'spotlight':return wSpotHTML(w);
+    case 'near':return wNearHTML(w,w.n||3);
+    case 'vitrine':return wVitrineHTML(w);
+    case 'status':return wStatusHTML(w);
+    case 'genres':return wGenresHTML(w);
+    case 'value':return wValueHTML(w);
+    case 'note':return wNoteHTML(w);
+    case 'attic':{
   const atticHTML=()=>{const at=atticList();if(!at.length)return '';
     return '<section class="attic"><button class="attic-h" data-act="attictog" aria-expanded="'+!!UI.atticOpen+'"><span class="px">SÓTÃO</span><span class="muted">'+at.length+(at.length===1?' jogo guardado':' jogos guardados')+'</span><span class="muted" aria-hidden="true">'+(UI.atticOpen?'▴':'▾')+'</span></button>'+
       (UI.atticOpen?'<p class="muted" style="font-size:12px;margin:0">Fora da estante, das coleções e dos números. Nada foi apagado.</p><div class="attic-grid">'+at.map(g=>'<button class="slot" data-act="open" data-id="'+g.id+'" aria-label="'+esc(g.title)+' (no sótão)">'+coverHTML(shelfView(g))+'</button>').join('')+'</div>':'')+'</section>'};
-  if(loose.length)h+=shelf('Sem coleção',meta(loose),loose,null);
-  h+=atticHTML();
-  h+='<div class="newshelf"><h2>NOVA PRATELEIRA</h2><p>Coleção é pessoal. Junte por personagem, por estúdio ou pelo que fizer sentido para você.</p><button class="btn accent-line" data-act="go" data-val="colecoes">'+ICON.plus+' Criar coleção</button></div>';
+      return atticHTML();}
+  }
+  return '';
+}
+
+function wOverlayHTML(){
+  const o=UI.wov;if(!o)return '';
+  const lay=homeLayout();
+  if(o.mode==='add'){
+    const have=new Set(lay.map(w=>w.type));
+    return '<div class="overlay" role="dialog" aria-label="Adicionar widget"><div class="sheet"><h2 class="px" style="font-size:16px">ADICIONAR WIDGET</h2><div class="wgal">'+
+      Object.entries(WIDGETS).map(([k,v])=>{const dis=v.one&&have.has(k);return '<button class="item" style="text-align:left;color:inherit" data-act="waddtype" data-val="'+k+'"'+(dis?' disabled':'')+'><span class="grow"><span class="t">'+esc(v.name)+(dis?' <span class="muted">· já está na estante</span>':'')+'</span><span class="s">'+esc(v.desc)+'</span></span>'+(dis?'':ICON.plus)+'</button>'}).join('')+
+      '</div><button class="btn ghost" data-act="wclose">Fechar</button></div></div>';
+  }
+  const w=lay[o.i];if(!w){UI.wov=null;return ''}
+  let h='<div class="overlay" role="dialog" aria-label="Ajustar widget"><div class="sheet"><h2 class="px" style="font-size:16px">'+esc(WIDGETS[w.type].name).toUpperCase()+'</h2>'+
+    '<label class="field" for="wtitle">Título do widget<input class="input" id="wtitle" value="'+esc(w.title||'')+'" placeholder="'+esc(w.type==='coll'&&S.collections.find(x=>x.id===w.coll)?S.collections.find(x=>x.id===w.coll).name:WIDGETS[w.type].name)+'" autocomplete="off"></label>';
+  if(w.type==='coll')h+='<h3 class="px" style="font-size:12px">COLEÇÃO</h3><div class="chips" style="max-height:30vh;overflow:auto">'+S.collections.map(c=>'<button class="chip" data-act="wpick" data-k="coll" data-val="'+c.id+'" aria-pressed="'+(w.coll===c.id)+'">'+esc(c.name)+'</button>').join('')+'</div>';
+  if(w.type==='near')h+='<h3 class="px" style="font-size:12px">QUANTOS JOGOS</h3><div class="chips">'+[3,5,8].map(n=>'<button class="chip" data-act="wpick" data-k="n" data-val="'+n+'" aria-pressed="'+((w.n||3)===n)+'">'+n+'</button>').join('')+'</div>';
+  if(w.type==='note')h+='<label class="field" for="wtext">Texto<textarea class="textarea" id="wtext" rows="5" placeholder="Ex.: Meta de dezembro: platinar Balatro e Terraria">'+esc(w.text||'')+'</textarea></label>';
+  if(w.type==='spotlight'){const g=S.games[w.game];
+    h+='<h3 class="px" style="font-size:12px">JOGO</h3>'+(g?'<p style="font-size:14px">Agora: <b>'+esc(g.title)+'</b></p>':'')+'<label class="search" for="wq">'+ICON.search+'<input id="wq" type="search" placeholder="Buscar jogo" value="'+esc(o.q||'')+'" autocomplete="off"></label><div class="list" id="wqres" style="max-height:30vh;overflow:auto">'+wGameListHTML(o.q)+'</div>';}
+  h+='<div class="btn-row"><button class="btn ghost" data-act="wclose">Cancelar</button><button class="btn primary" data-act="wsave">SALVAR</button></div></div></div>';
+  return h;
+}
+function wGameListHTML(q){q=normTxt(q).trim();let gs=shelfList(liveGames());if(q)gs=gs.filter(g=>normTxt(g.title).includes(q));else gs=gs.filter(g=>g.status!=='plat').sort((a,b)=>(b.touchedAt||0)-(a.touchedAt||0));
+  return gs.slice(0,20).map(g=>'<button class="item" style="text-align:left;color:inherit" data-act="wpick" data-k="game" data-val="'+g.id+'" aria-pressed="'+(UI.wov&&UI.wov.game===g.id)+'"><span class="thumb">'+coverHTML(g)+'</span><span class="grow"><span class="t">'+esc(g.title)+'</span><span class="s">'+STATUS[g.status]+'</span></span>'+((UI.wov&&UI.wov.game===g.id)?ICON.check:'')+'</button>').join('')||'<p class="muted" style="font-size:13px">Nenhum jogo encontrado.</p>'}
+function vEstante(){
+  try{syncOther()}catch(e){}
+  const c=counts(), s=S.settings, f=UI.filter;
+  let h='<div class="top">'+BRAND+'<div class="bar" style="gap:8px"><button class="icon-btn'+(UI.homeEdit?' on':'')+'" data-act="homeedit" aria-label="Personalizar a estante" aria-pressed="'+!!UI.homeEdit+'">'+ICON.layout+'</button><button class="icon-btn" data-act="go" data-val="ajustes" aria-label="Personalizar">'+ICON.gear+'</button><button class="icon-btn avatar-btn" data-act="go" data-val="perfil" aria-label="Perfil">'+esc((s.name||'?').slice(0,2))+'</button></div></div>';
+  if(S.sample)h+='<div class="banner"><p>Esta estante começa com jogos LEGO de exemplo para você ver como fica. Edite à vontade ou limpe tudo para montar a sua.</p><button class="btn small accent-line" data-act="clearsample">Limpar exemplos</button></div>';
+  const lay=homeLayout();
+  if(!c.total&&!c.attic){
+    h+=widgetHTML({type:'hello'},{c});
+  if(!c.total){
+    return h+'<div class="empty"><img class="art" src="'+ART.shelf+'" alt=""><h2 class="px" style="font-size:16px">ESTANTE VAZIA</h2><p>Adicione o primeiro jogo pela busca ou crie um do zero.</p><button class="btn primary" data-act="go" data-val="adicionar">ADICIONAR JOGO</button></div>';
+  }
+  }
+  if(UI.homeEdit)h+='<div class="banner hedit"><p><b>Personalizando a estante.</b> Mude a ordem com as setas, ajuste cada widget na engrenagem ou tire o que não usa.</p><div class="btn-row"><button class="btn ghost" data-act="homereset">Voltar ao padrão</button><button class="btn primary" data-act="homeedit">CONCLUIR</button></div></div>';
+  lay.forEach((w,i)=>{
+    const inner=widgetHTML(w,{c});
+    if(!UI.homeEdit){h+=inner;return}
+    const cfg=['coll','spotlight','note','near'].includes(w.type)||true;
+    h+='<div class="wdg"><div class="wdg-bar"><span class="wdg-name">'+esc(w.title||WIDGETS[w.type].name)+(w.type==='coll'&&!w.title&&S.collections.find(x=>x.id===w.coll)?' · '+esc(S.collections.find(x=>x.id===w.coll).name):'')+'</span>'+
+      '<button class="wbtn" data-act="wup" data-i="'+i+'" aria-label="Subir"'+(i===0?' disabled':'')+'>'+ICON.up+'</button><button class="wbtn" data-act="wdown" data-i="'+i+'" aria-label="Descer"'+(i===lay.length-1?' disabled':'')+'>'+ICON.down+'</button>'+
+      (cfg?'<button class="wbtn" data-act="wcfg" data-i="'+i+'" aria-label="Ajustar widget">'+ICON.gear+'</button>':'')+'<button class="wbtn" data-act="wdel" data-i="'+i+'" aria-label="Tirar widget">'+ICON.x+'</button></div><div class="wdg-body">'+(inner||'<p class="muted" style="font-size:13px;padding:8px 0">Nada para mostrar agora.</p>')+'</div></div>';
+  });
+  if(UI.homeEdit)h+='<button class="btn accent-line" data-act="wadd">'+ICON.plus+' Adicionar widget</button>';
+  else h+='<button class="btn ghost hcust" data-act="homeedit">'+ICON.layout+' Personalizar a estante</button>';
   return h;
 }
 
@@ -1621,6 +1759,7 @@ function render(){
 }
 function renderOverlay(){
   if(UI.org){$ov.innerHTML=orgOverlayHTML();return}
+  if(UI.wov){$ov.innerHTML=wOverlayHTML();return}
   if(UI.qa){$ov.innerHTML=qaOverlayHTML();return}
   if(UI.plat){$ov.innerHTML=platOverlayHTML();const i=document.getElementById('platq');return}
   if(UI.share){
@@ -1977,6 +2116,21 @@ const A={
   fdlcvia:(el)=>{const d=UI.form.dlcs[+el.dataset.i];d.via=d.via?'':(passesOf(UI.form)[0]||{}).id||'';fixVia(UI.form);render()},
   fpassall:(el)=>{const p=UI.form.dlcs[+el.dataset.i];let n=0;UI.form.dlcs.forEach(d=>{if(d!==p&&d.kind!=='passe'&&!d.included){d.via=p.id;d.owned=true;n++}});toast(n+(n===1?' DLC marcada':' DLCs marcadas')+' como vindas do pacote.');render()},
   fdlcinc:(el)=>{const d=UI.form.dlcs[+el.dataset.i];d.included=!d.included;if(d.included){d.owned=true;d.via=''}fixVia(UI.form);render()},
+  homeedit:()=>{UI.homeEdit=!UI.homeEdit;if(!UI.homeEdit)save();render();if(UI.homeEdit)window.scrollTo(0,0)},
+  homereset:()=>{S.settings.home=HOME_DEFAULT.map(w=>Object.assign({},w));save();render();toast('Estante voltou ao padrão.')},
+  wup:(el)=>{const lay=homeLayout(),i=+el.dataset.i;if(i<1)return;[lay[i-1],lay[i]]=[lay[i],lay[i-1]];S.settings.home=lay;save();render()},
+  wdown:(el)=>{const lay=homeLayout(),i=+el.dataset.i;if(i>=lay.length-1)return;[lay[i+1],lay[i]]=[lay[i],lay[i+1]];S.settings.home=lay;save();render()},
+  wdel:(el)=>{const lay=homeLayout(),i=+el.dataset.i,w=lay[i];if(!w)return;lay.splice(i,1);S.settings.home=lay;save();render();toast(WIDGETS[w.type].name+' saiu da estante.')},
+  wadd:()=>{UI.wov={mode:'add'};renderOverlay()},
+  wclose:()=>{UI.wov=null;renderOverlay()},
+  waddtype:(el)=>{const t=el.dataset.val,lay=homeLayout();const w={id:rid('w'),type:t};lay.push(w);S.settings.home=lay;save();
+    if(['coll','spotlight','note'].includes(t)){UI.wov={mode:'cfg',i:lay.length-1,q:'',game:null}}else UI.wov=null;render();renderOverlay();if(!UI.wov)setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),60)},
+  wcfg:(el)=>{const i=+el.dataset.i,w=homeLayout()[i];UI.wov={mode:'cfg',i,q:'',game:w&&w.game||null,coll:w&&w.coll||null,n:w&&w.n||null};renderOverlay()},
+  wpick:(el)=>{const o=UI.wov;if(!o)return;const k=el.dataset.k,v=el.dataset.val;const t=document.getElementById('wtitle'),x=document.getElementById('wtext');if(t)o.title=t.value;if(x)o.text=x.value;
+    o[k]=k==='n'?+v:v;const lay=homeLayout(),w=lay[o.i];if(w){if(o.title!=null)w.title=o.title.trim();if(o.text!=null)w.text=o.text;w[k]=o[k];S.settings.home=lay}
+    renderOverlay();const ti=document.getElementById('wtitle');if(ti&&o.title!=null)ti.value=o.title},
+  wsave:()=>{const o=UI.wov;if(!o)return;const lay=homeLayout(),w=lay[o.i];if(w){const t=document.getElementById('wtitle'),x=document.getElementById('wtext');if(t){const v=t.value.trim();if(v)w.title=v;else delete w.title}if(x)w.text=x.value;['coll','game','n'].forEach(k=>{if(o[k]!=null)w[k]=o[k]});S.settings.home=lay;save()}UI.wov=null;renderOverlay();render()},
+  wgenre:(el)=>{UI.genre=el.dataset.val;UI.fopen=false;render();const s=document.querySelector('.fbar');if(s)s.scrollIntoView({block:'start'})},
   attictog:()=>{UI.atticOpen=!UI.atticOpen;render()},
   atticin:(el)=>{const g=S.games[el.dataset.id];if(!g)return;const p=primaryOf(g);p.attic=true;UI.qa=null;save();renderOverlay();render();toast(esc(shortTitle(p.title))+' foi para o sótão.')},
   atticout:(el)=>{const g=S.games[el.dataset.id];if(!g)return;const p=primaryOf(g);delete p.attic;linked(p).forEach(x=>delete x.attic);UI.qa=null;save();renderOverlay();render();toast(esc(shortTitle(p.title))+' voltou para a estante.')},
@@ -2200,6 +2354,7 @@ document.addEventListener('input',e=>{
   if(t.dataset.ct&&UI.catAch){UI.catAch[UI.catTab||'steam'][+t.dataset.i][t.dataset.ct]=t.value;return}
   if(t.id==='q'){UI.search=t.value;updateResults();return}
   if(t.id==='platq'&&UI.plat){UI.plat.q=t.value;const g=S.games[UI.gameId],l=document.getElementById('platlist');if(g&&l){const norm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),mine=new Set(groupIds(g)),q=norm(t.value).trim();let c=gamesList().filter(x=>!mine.has(x.id)&&isPrimary(x)&&(!q||norm(x.title).includes(q)));c.sort((a,b)=>String(a.title).localeCompare(String(b.title),'pt-BR'));l.innerHTML=platListHTML(c,q)}return}
+  if(t.id==='wq'&&UI.wov){UI.wov.q=t.value;const r=document.getElementById('wqres');if(r)r.innerHTML=wGameListHTML(t.value);return}
   if(t.id==='shelfq'){UI.shelfQ=t.value;const r=document.getElementById('shelfres');if(r)r.innerHTML=shelfResultsHTML();const c=document.querySelector('.sec.cont');if(c)c.hidden=!!t.value.trim();return}
   if(t.id==='achq'){UI.achQ=t.value;const g=S.games[UI.gameId],l=document.getElementById('achlist');if(g&&l)l.innerHTML=trophyGroupsHTML(g);return}
   if(t.id==='collq'){UI.collQ=t.value;const ed=UI.collEdit&&S.collections.find(c=>c.id===UI.collEdit),l=document.getElementById('collist');if(ed&&l)l.innerHTML=collListHTML(ed);return}
