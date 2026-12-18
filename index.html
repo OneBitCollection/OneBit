@@ -479,18 +479,18 @@ body.lp-dragging{overflow:hidden;cursor:grabbing}
 .tab.fab .fabc svg{width:26px;height:26px;stroke-width:2.6}
 .tab.fab[aria-current="page"] svg{filter:none}
 /* carrossel */
-.car{display:flex;flex-direction:column;gap:14px;margin:0 -16px;overflow:hidden;padding:6px 0 2px}
-.car-stage{position:relative;height:min(345px,92vw);display:flex;justify-content:center;touch-action:pan-y}
-.car-main{all:unset;cursor:pointer;position:relative;height:100%;aspect-ratio:2/3;z-index:2;border-radius:26px;box-shadow:0 20px 44px rgba(0,0,0,.55),0 0 32px rgba(var(--accent-rgb),.28)}
+.car{display:flex;flex-direction:column;gap:16px;margin:-6px -16px 0;overflow:hidden;padding:4px 0 2px;background:radial-gradient(120% 70% at 50% 40%,rgba(var(--accent-rgb),.14),transparent 65%)}
+.car-stage{--mh:min(345px,88vw);position:relative;height:var(--mh);display:flex;justify-content:center;touch-action:pan-y}
+.car-main{all:unset;display:block;cursor:pointer;position:relative;height:var(--mh);width:calc(var(--mh)*2/3);flex:0 0 auto;z-index:2;border-radius:26px;box-shadow:0 20px 44px rgba(0,0,0,.55),0 0 32px rgba(var(--accent-rgb),.28)}
 .car-main .cover{--cw:100%;width:100%;height:100%;border-radius:26px;border-color:rgba(255,255,255,.14)}
 .car-main .cover>img:not(.medal){border-radius:26px}
 .car-main .cover img.medal{display:none}
 .car-main:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 .car-badge{position:absolute;top:12px;right:12px;padding:5px 9px;border-radius:999px;background:rgba(20,20,22,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);font:400 10px/1 var(--f-pixel);color:var(--soft);z-index:3}
 .car-badge.gold{color:var(--gold)}
-.car-side{all:unset;cursor:pointer;position:absolute;top:14%;height:72%;aspect-ratio:2/3;opacity:.42;z-index:1}
-.car-side.l{right:calc(50% + min(115px,30vw) - 40px)}
-.car-side.r{left:calc(50% + min(115px,30vw) - 40px)}
+.car-side{all:unset;display:block;cursor:pointer;position:absolute;top:calc(var(--mh)*.14);height:calc(var(--mh)*.72);width:calc(var(--mh)*.48);opacity:.45;z-index:1}
+.car-side.l{right:calc(50% + var(--mh)/3 - 8px)}
+.car-side.r{left:calc(50% + var(--mh)/3 - 8px)}
 .car-side .cover{--cw:100%;width:100%;height:100%;border-radius:20px}
 .car-side .cover>img:not(.medal){border-radius:20px}
 .car-side .cover img.medal{display:none}
@@ -579,6 +579,7 @@ body.lp-dragging{overflow:hidden;cursor:grabbing}
 .srow .search{flex:1;min-width:0}
 .icon-btn.sq{width:52px;height:auto;min-height:52px;border-radius:16px}
 .dtabs{display:flex;gap:24px;overflow-x:auto;scrollbar-width:none;margin-top:-6px}
+#shelfres:empty{display:none}
 .dtabs::-webkit-scrollbar{display:none}
 .dtabs button{flex:0 0 auto;background:none;border:0;padding:6px 0;min-height:40px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--muted);font:500 14px/1 var(--f-body)}
 .dtabs button::after{content:"";width:5px;height:5px;border-radius:50%;background:transparent}
@@ -1236,7 +1237,7 @@ function qaOverlayHTML(){
     '<p class="muted" style="font-size:12px;margin:0">Dica: segure e arraste a capa para mudar a ordem na coleção.</p>'+
   '</div></div>';
 }
-const HOME_DEFAULT=[{id:'w-hello',type:'hello'},{id:'w-search',type:'search'},{id:'w-car',type:'carousel'},{id:'w-cont',type:'continue'},{id:'w-shelves',type:'shelves'},{id:'w-attic',type:'attic'}];
+const HOME_DEFAULT=[{id:'w-search',type:'search'},{id:'w-car',type:'carousel'},{id:'w-cont',type:'continue'},{id:'w-shelves',type:'shelves'},{id:'w-attic',type:'attic'}];
 const WIDGETS={
   hello:{name:'Saudação e números',desc:'Seu nome, platinas, jogos, coleções e valor.',one:true},
   search:{name:'Busca',desc:'Campo para achar qualquer jogo da estante.',one:true},
@@ -1267,7 +1268,7 @@ function carouselHTML(w){
     (n>1?'<div class="car-dots">'+gs.map((x,k)=>'<button data-act="carto" data-val="'+k+'" aria-label="Ir para '+esc(x.title)+'"'+(k===i?' aria-current="true"':'')+'></button>').join('')+'</div>':'')+'</div></section>';
   return h;
 }
-function homeLayout(){const h=S.settings.home;if(Array.isArray(h)&&h.length&&!S.settings.carAdded){S.settings.carAdded=1;if(!h.some(w=>w.type==='carousel')){const i=h.findIndex(w=>w.type==='search');h.splice(i>=0?i+1:Math.min(1,h.length),0,{id:'w-car',type:'carousel'})}try{save()}catch(e){}}return Array.isArray(h)&&h.length?h.filter(w=>WIDGETS[w.type]):HOME_DEFAULT.map(w=>Object.assign({},w))}
+function homeLayout(){const h=S.settings.home;if(Array.isArray(h)&&h.length&&!S.settings.helloOut){S.settings.helloOut=1;const k=h.findIndex(w=>w.type==='hello');if(k>=0&&k<2){h.splice(k,1);try{save()}catch(e){}}}if(Array.isArray(h)&&h.length&&!S.settings.carAdded){S.settings.carAdded=1;if(!h.some(w=>w.type==='carousel')){const i=h.findIndex(w=>w.type==='search');h.splice(i>=0?i+1:Math.min(1,h.length),0,{id:'w-car',type:'carousel'})}try{save()}catch(e){}}return Array.isArray(h)&&h.length?h.filter(w=>WIDGETS[w.type]):HOME_DEFAULT.map(w=>Object.assign({},w))}
 function wTitle(w,fallback){return esc(w.title||fallback||WIDGETS[w.type].name).toUpperCase()}
 function shelfMeta(gs){const p=gs.filter(g=>g.status==='plat').length,v=spend(gs);return gs.length+(gs.length===1?' jogo':' jogos')+' · '+p+(p===1?' platina':' platinas')+(gs.some(hasCost)?' · '+fmtMoney(v):'')}
 function shelfHTML(name,meta,games,coll){const f=UI.filter;
