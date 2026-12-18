@@ -572,6 +572,18 @@ body.lp-dragging{overflow:hidden;cursor:grabbing}
 .pbox{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
 .pempty-t{font-size:13px;line-height:1.5;margin:0}
 @media (prefers-reduced-motion:reduce){.car-dots button{transition:none}}
+
+.etop{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center}
+.etop .brand{justify-self:center}
+.srow{display:flex;gap:10px;align-items:stretch}
+.srow .search{flex:1;min-width:0}
+.icon-btn.sq{width:52px;height:auto;min-height:52px;border-radius:16px}
+.dtabs{display:flex;gap:24px;overflow-x:auto;scrollbar-width:none;margin-top:-6px}
+.dtabs::-webkit-scrollbar{display:none}
+.dtabs button{flex:0 0 auto;background:none;border:0;padding:6px 0;min-height:40px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--muted);font:500 14px/1 var(--f-body)}
+.dtabs button::after{content:"";width:5px;height:5px;border-radius:50%;background:transparent}
+.dtabs button[aria-pressed="true"]{color:var(--fg)}
+.dtabs button[aria-pressed="true"]::after{background:var(--accent);box-shadow:0 0 6px var(--accent)}
 </style>
 
 <div id="app" aria-live="polite">
@@ -1192,8 +1204,10 @@ function filterPanelHTML(){
 }
 
 function normTxt(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
+const FICO='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 18h4M12 18h8"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="18" r="2"/></svg>';
+function filterTabsHTML(){const f=UI.filter;return '<div class="dtabs" role="group" aria-label="Filtrar">'+[['all','Tudo'],['plat','Platinas'],['cem','100%'],['jogando','Jogando']].map(x=>'<button data-act="filter" data-val="'+x[0]+'" aria-pressed="'+(f===x[0])+'">'+x[1]+'</button>').join('')+'</div>'}
 function shelfSearchHTML(){
-  return '<label class="search" for="shelfq">'+ICON.search+'<input id="shelfq" type="search" placeholder="Buscar na sua estante" value="'+esc(UI.shelfQ||'')+'" autocomplete="off" enterkeyhint="search"></label><div id="shelfres">'+shelfResultsHTML()+'</div>';
+  return '<div class="srow"><label class="search" for="shelfq">'+ICON.search+'<input id="shelfq" type="search" placeholder="Buscar na sua estante" value="'+esc(UI.shelfQ||'')+'" autocomplete="off" enterkeyhint="search"></label><button class="icon-btn sq'+(UI.fopen||fActive()?' on':'')+'" data-act="ftop" aria-label="Filtrar e ordenar">'+FICO+'</button></div><div id="shelfres">'+shelfResultsHTML()+'</div>'+(UI.shelfQ?'':filterTabsHTML());
 }
 function shelfResultsHTML(){
   const q=normTxt(UI.shelfQ).trim();if(!q)return '';
@@ -1239,7 +1253,7 @@ const WIDGETS={
   note:{name:'Nota',desc:'Um texto seu: metas, lista de desejos, lembretes.'},
   attic:{name:'Sótão',desc:'Os jogos guardados fora da estante.',one:true}
 };
-function carGames(){return shelfList(liveGames().slice().sort((a,b)=>(b.touchedAt||0)-(a.touchedAt||0)||(b.addedAt||0)-(a.addedAt||0))).slice(0,10)}
+function carGames(){const f=UI.filter;return shelfList(liveGames().filter(g=>!f||f==='all'||g.status===f).sort((a,b)=>(b.touchedAt||0)-(a.touchedAt||0)||(b.addedAt||0)-(a.addedAt||0))).slice(0,10)}
 function carouselHTML(w){
   const gs=carGames(); if(!gs.length)return '';
   const n=gs.length, i=((UI.car||0)%n+n)%n, g=gs[i], pg=prog(g);
@@ -1304,7 +1318,7 @@ function widgetHTML(w,ctx){
     case 'carousel':return UI.shelfQ?'':carouselHTML(w);
     case 'continue':return UI.shelfQ?'':continueHTML().replace('<h2>CONTINUAR JOGANDO</h2>','<h2>'+wTitle(w)+'</h2>');
     case 'shelves':{
-  h+='<div class="chips" role="group" aria-label="Filtrar">'+[['all','Tudo'],['plat','Platinas'],['cem','100%'],['jogando','Jogando']].map(x=>'<button class="chip" data-act="filter" data-val="'+x[0]+'" aria-pressed="'+(f===x[0])+'">'+x[1]+'</button>').join('')+'</div>';
+  if(!homeLayout().some(x=>x.type==='search'))h+='<div class="chips" role="group" aria-label="Filtrar">'+[['all','Tudo'],['plat','Platinas'],['cem','100%'],['jogando','Jogando']].map(x=>'<button class="chip" data-act="filter" data-val="'+x[0]+'" aria-pressed="'+(f===x[0])+'">'+x[1]+'</button>').join('')+'</div>';
       h+=filterPanelHTML();
   if(!fActive())h+='<button class="btn accent-line" data-act="org">✦ Organizar estante automaticamente</button>';
       if(fActive()){const gs=fResult(f);h+=gs.length?shelfHTML('Resultado',shelfMeta(gs),gs,null):'<div class="empty"><p>Nenhum jogo com esses filtros.</p><button class="btn small ghost" data-act="fclear">Limpar filtros</button></div>';return h}
@@ -1359,7 +1373,7 @@ function wGameListHTML(q){q=normTxt(q).trim();let gs=shelfList(liveGames());if(q
 function vEstante(){
   try{syncOther()}catch(e){}
   const c=counts(), s=S.settings, f=UI.filter;
-  let h='<div class="top">'+BRAND+'<div class="bar" style="gap:8px"><button class="icon-btn'+(UI.homeEdit?' on':'')+'" data-act="homeedit" aria-label="Personalizar a estante" aria-pressed="'+!!UI.homeEdit+'">'+ICON.layout+'</button><button class="icon-btn" data-act="go" data-val="ajustes" aria-label="Personalizar">'+ICON.gear+'</button><button class="icon-btn avatar-btn" data-act="go" data-val="perfil" aria-label="Perfil">'+esc((s.name||'?').slice(0,2))+'</button></div></div>';
+  let h='<div class="top etop"><button class="icon-btn'+(UI.homeEdit?' on':'')+'" data-act="homeedit" aria-label="Personalizar a estante" aria-pressed="'+!!UI.homeEdit+'">'+ICON.layout+'</button>'+BRAND+'<button class="icon-btn avatar-btn" data-act="go" data-val="perfil" aria-label="Perfil">'+esc((s.name||'?').slice(0,2))+'</button></div>';
   if(S.sample)h+='<div class="banner"><p>Esta estante começa com jogos LEGO de exemplo para você ver como fica. Edite à vontade ou limpe tudo para montar a sua.</p><button class="btn small accent-line" data-act="clearsample">Limpar exemplos</button></div>';
   const lay=homeLayout();
   if(!c.total&&!c.attic){
@@ -2213,7 +2227,7 @@ function openGame(id){UI.achQ='';UI.achJust={};UI.shelfQ='';if(UI.view!=='jogo'&
 function startForm(g,isNew){UI.formAchOpen=false;if(UI.view!=='jogo'&&UI.view!=='form')UI.prev=UI.view;UI.form=clone(g);UI.form._colls=S.collections.filter(c=>c.gameIds.includes(g.id)).map(c=>c.id);UI.formNew=isNew;UI.view='form';UI.confirm=null;render();window.scrollTo(0,0)}
 const A={
   go:(el)=>go(el.dataset.val),
-  filter:(el)=>{UI.filter=el.dataset.val;render()},
+  filter:(el)=>{UI.filter=el.dataset.val;UI.car=0;render()},
   open:(el)=>openGame(el.dataset.id),
   seg:(el)=>{const id=el.dataset.id;if(!S.games[id])return;UI.gameId=id;UI.achOpen=null;render();},
   platadd:()=>{UI.plat={q:'',name:'',copy:false};renderOverlay()},
@@ -2310,6 +2324,7 @@ const A={
     if(ids.some(i=>c.gameIds.includes(i)))c.gameIds=c.gameIds.filter(i=>!ids.includes(i));else c.gameIds.push(p.id);
     syncOther();save();render();renderOverlay()},
   jtab:(el)=>{UI.jtab=el.dataset.val;render();window.scrollTo(0,0)},
+  ftop:()=>{UI.fopen=true;render();const b=document.querySelector('.fbar');if(b)b.scrollIntoView({block:'start',behavior:'smooth'})},
   carmove:(el)=>{UI.car=(UI.car||0)+(+el.dataset.val||0);render()},
   carto:(el)=>{UI.car=+el.dataset.val||0;render()},
   perftab:(el)=>{UI.perfTab=el.dataset.val;render()},
